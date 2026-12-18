@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 COMMAND CENTER — Plan. Execute. Achieve.</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            bg: {
+              base: '#05070A',
+              surface: '#0B0F17',
+              elevated: '#111827',
+              border: '#1F2937'
+            },
+            electric: {
+              400: '#38BDF8',
+              500: '#0EA5E9',
+              600: '#0284C7',
+              glow: 'rgba(14, 165, 233, 0.35)'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Chart.js for Real-time Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #05070A;
+      color: #F3F4F6;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #05070A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1F2937;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #0EA5E9;
+    }
+    /* Futuristic grid background overlay */
+    .bg-grid {
+      background-image: linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .glass-card {
+      background: rgba(11, 15, 23, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .electric-glow {
+      box-shadow: 0 0 24px -6px rgba(14, 165, 233, 0.35);
+    }
+    .nav-active {
+      background: linear-gradient(90deg, rgba(14,165,233,0.18) 0%, rgba(14,165,233,0.02) 100%);
+      border-left: 3px solid #0EA5E9;
+      color: #38BDF8;
+    }
+    /* Smooth view transitions */
+    .view-section {
+      animation: fadeSlide 0.2s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .glass-card { background: #fff !important; border: 1px solid #ccc !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body class="bg-grid min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 md:px-0"></div>
+
+  <!-- Mobile Top Header -->
+  <header class="md:hidden no-print sticky top-0 z-40 glass-card border-b border-white/10 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-electric-500/20 border border-electric-500/40 flex items-center justify-center text-electric-400">
+        <i data-lucide="cpu" class="w-4 h-4"></i>
+      </div>
+      <div>
+        <div class="text-sm font-bold tracking-wider text-white leading-none">2027 CMD</div>
+        <div class="text-[10px] text-gray-400 tracking-wide">Plan. Execute. Achieve.</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="openTaskModal()" class="p-2 rounded-lg bg-electric-500 text-white hover:bg-electric-600 transition" title="Quick Add Task">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+      </button>
+      <button onclick="toggleMobileDrawer()" class="p-2 rounded-lg bg-white/5 border border-white/10 text-gray-200">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="mobile-overlay" onclick="toggleMobileDrawer()" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-40 md:hidden"></div>
+
+  <!-- Sidebar Navigation (Desktop & Mobile Drawer) -->
+  <aside id="sidebar" class="no-print fixed md:sticky top-0 left-0 z-50 h-screen w-64 glass-card border-r border-white/10 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out">
+    <!-- Brand -->
+    <div class="p-5 border-b border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-electric-500 to-blue-700 flex items-center justify-center shadow-lg electric-glow">
+          <i data-lucide="terminal" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-extrabold tracking-widest text-white">2027 COMMAND</h1>
+          <p class="text-[10px] text-electric-400 font-medium tracking-wider uppercase">Plan. Execute. Achieve.</p>
+        </div>
+      </div>
+      <button onclick="toggleMobileDrawer()" class="md:hidden text-gray-400 hover:text-white p-1">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+      <div class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-gray-500">Core System</div>
+      <button data-nav="dashboard" onclick="navigate('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 transition">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+      </button>
+      <button data-nav="tasks" onclick="navigate('tasks')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 transition">
+        <i data-lucide="check-square" class="w-4 h-4"></i> Task Manager
+      </button>
+      <button data-nav="planner" onclick="navigate('planner')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 transition">
+        <i data-lucide="calendar-clock" class="w-4 h-4"></i> Daily Planner
+      </button>
+      <button data-nav="roadmap" onclick="navigate('roadmap')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 transition">
+        <i data-lucide="map" class="w-4 h-4"></i> 2027 Roadmap
+      </button>
+
+      <div class="px-3 pt-4 mb-2 text-[10px] font-semibold uppercase tracking-widest text-gray-500">5 Pillars</div>
+      <button data-nav="education" onclick="navigate('education')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 transition">
+        <i data-lucide="graduation-cap" class="w-4 h-4 text-sky-400"></i> Education (Class 10)
+      </button>
+      <button data-nav="qwerty-ai" onclick="navigate('qwerty-ai')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 transition">
+        <i data-lucide="brain-circuit" class="w-4 h-4 text-indigo-400"></i> QWERTY AI
+      </button>
+      <button data-nav="qwerty-flow" onclick="navigate('qwerty-flow')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 transition">
+        <i data-lucide="workflow" class="w-4 h-4 text-emerald-400"></i> QWERTY FLOW
+      </button>
+      <button data-nav="personal" onclick="navigate('personal')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 transition">
+        <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i> Personal Dev
+      </button>
+      <button data-nav="tech" onclick="navigate('tech')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 transition">
+        <i data-lucide="code-2" class="w-4 h-4 text-cyan-400"></i> Tech Learning
+      </button>
+
+      <div class="px-3 pt-4 mb-2 text-[10px] font-semibold uppercase tracking-widest text-gray-500">Intelligence</div>
+      <button data-nav="analytics" onclick="navigate('analytics')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 transition">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Analytics
+      </button>
+      <button data-nav="achievements" onclick="navigate('achievements')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 transition">
+        <i data-lucide="trophy" class="w-4 h-4"></i> Achievements
+      </button>
+      <button data-nav="settings" onclick="navigate('settings')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 transition">
+        <i data-lucide="settings" class="w-4 h-4"></i> Settings & Backup
+      </button>
+    </nav>
+
+    <!-- Bottom Quick Action -->
+    <div class="p-4 border-t border-white/10">
+      <button onclick="openTaskModal()" class="w-full py-2.5 px-4 rounded-xl bg-electric-500 hover:bg-electric-600 text-white text-sm font-semibold flex items-center justify-center gap-2 transition shadow-lg electric-glow">
+        <i data-lucide="plus-circle" class="w-4 h-4"></i> New Task
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-24 md:pb-8 max-w-7xl mx-auto w-full">
+    <div id="view-container"></div>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden no-print fixed bottom-0 left-0 right-0 z-30 glass-card border-t border-white/10 px-2 py-2 flex items-center justify-around">
+    <button data-nav="dashboard" onclick="navigate('dashboard')" class="mobile-nav flex flex-col items-center gap-0.5 text-[10px] text-gray-400 px-3 py-1 rounded-lg">
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+      <span>Home</span>
+    </button>
+    <button data-nav="tasks" onclick="navigate('tasks')" class="mobile-nav flex flex-col items-center gap-0.5 text-[10px] text-gray-400 px-3 py-1 rounded-lg">
+      <i data-lucide="check-square" class="w-5 h-5"></i>
+      <span>Tasks</span>
+    </button>
+    <button data-nav="planner" onclick="navigate('planner')" class="mobile-nav flex flex-col items-center gap-0.5 text-[10px] text-gray-400 px-3 py-1 rounded-lg">
+      <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+      <span>Today</span>
+    </button>
+    <button data-nav="roadmap" onclick="navigate('roadmap')" class="mobile-nav flex flex-col items-center gap-0.5 text-[10px] text-gray-400 px-3 py-1 rounded-lg">
+      <i data-lucide="map" class="w-5 h-5"></i>
+      <span>2027</span>
+    </button>
+    <button data-nav="analytics" onclick="navigate('analytics')" class="mobile-nav flex flex-col items-center gap-0.5 text-[10px] text-gray-400 px-3 py-1 rounded-lg">
+      <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+      <span>Stats</span>
+    </button>
+  </nav>
+
+  <!-- Add / Edit Task Modal -->
+  <div id="task-modal" class="hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-card border border-white/15 rounded-2xl w-full max-w-lg p-6 shadow-2xl my-8">
+      <div class="flex items-center justify-between mb-5">
+        <h3 id="task-modal-title" class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="plus-square" class="w-5 h-5 text-electric-400"></i> Add New Task
+        </h3>
+        <button onclick="closeTaskModal()" class="text-gray-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="task-form" onsubmit="saveTask(event)" class="space-y-4">
+        <input type="hidden" id="task-id" />
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1">Task Name *</label>
+          <input id="task-name" required type="text" placeholder="e.g., Complete Trigonometry Ch. 8 exercises" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-electric-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1">Description</label>
+          <textarea id="task-desc" rows="2" placeholder="Optional details or acceptance criteria..." class="w-full px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-electric-500"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">Category *</label>
+            <select id="task-category" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0F17] border border-white/10 text-white text-sm focus:outline-none focus:border-electric-500">
+              <option value="Education">Education</option>
+              <option value="QWERTY AI">QWERTY AI</option>
+              <option value="QWERTY FLOW">QWERTY FLOW</option>
+              <option value="Personal Development">Personal Development</option>
+              <option value="Technology Learning">Technology Learning</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">Priority</label>
+            <select id="task-priority" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0F17] border border-white/10 text-white text-sm focus:outline-none focus:border-electric-500">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">Start Date</label>
+            <input id="task-start" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-electric-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">Deadline *</label>
+            <input id="task-deadline" required type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-electric-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">Status</label>
+            <select id="task-status" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0F17] border border-white/10 text-white text-sm focus:outline-none focus:border-electric-500">
+              <option value="Not Started">Not Started</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">Recurrence</label>
+            <select id="task-recurrence" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0F17] border border-white/10 text-white text-sm focus:outline-none focus:border-electric-500">
+              <option value="None">One-time</option>
+              <option value="Daily">Daily</option>
+              <option value="Weekly">Weekly</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1">Notes</label>
+          <textarea id="task-notes" rows="2" placeholder="Additional notes, links, or references..." class="w-full px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-electric-500"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeTaskModal()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-medium transition">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-electric-500 hover:bg-electric-600 text-white text-sm font-semibold transition electric-glow">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Replaces window.confirm) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card border border-white/15 rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 id="confirm-title" class="text-base font-bold text-white mb-2">Are you sure?</h3>
+      <p id="confirm-message" class="text-xs text-gray-400 mb-6">This action cannot be undone.</p>
+      <div class="flex items-center justify-center gap-3">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-medium">Cancel</button>
+        <button id="confirm-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // STATE & PERSISTENCE LAYER (Zero Fake/Hardcoded Statistics)
+    // =========================================================================
+    const STORAGE_KEY = 'cmd_center_2027_v1';
+
+    const MONTHS = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    const DEFAULT_STATE = {
+      tasks: [],
+      monthlyRoadmap: MONTHS.map((m, idx) => ({
+        monthIndex: idx,
+        name: m,
+        goals: [],
+        notes: ''
+      })),
+      dailyPlanner: {}, // keyed by YYYY-MM-DD
+      education: {
+        targetPercent: 90,
+        subjects: [
+          { name: 'Mathematics', chaptersTotal: 15, chaptersDone: 0 },
+          { name: 'Science', chaptersTotal: 16, chaptersDone: 0 },
+          { name: 'English', chaptersTotal: 12, chaptersDone: 0 },
+          { name: 'Hindi', chaptersTotal: 14, chaptersDone: 0 },
+          { name: 'Sanskrit', chaptersTotal: 12, chaptersDone: 0 },
+          { name: 'Social Science', chaptersTotal: 20, chaptersDone: 0 }
+        ],
+        studyLogs: [], // { date, hours, subject }
+        mockTests: [], // { date, subject, score, maxScore }
+        examChecklist: [
+          { id: 'ec1', text: 'Complete NCERT Syllabus for all 6 subjects', done: false },
+          { id: 'ec2', text: 'Solve last 5 years board question papers', done: false },
+          { id: 'ec3', text: 'Prepare concise formula & theorem sheets', done: false },
+          { id: 'ec4', text: 'Complete 3 full-syllabus timed mock tests', done: false }
+        ]
+      },
+      modules: {
+        'qwerty-ai': {
+          title: 'QWERTY AI',
+          color: 'indigo',
+          description: 'Build strong AI & ML foundations, neural networks, and deploy intelligent chatbots.',
+          tracks: [
+            { id: 'qa1', name: 'Python learning', progress: 0 },
+            { id: 'qa2', name: 'Machine learning fundamentals', progress: 0 },
+            { id: 'qa3', name: 'Neural networks', progress: 0 },
+            { id: 'qa4', name: 'AI model development', progress: 0 },
+            { id: 'qa5', name: 'Chatbot development', progress: 0 },
+            { id: 'qa6', name: 'Testing and improvements', progress: 0 }
+          ],
+          milestones: [] // { id, title, done }
+        },
+        'qwerty-flow': {
+          title: 'QWERTY FLOW',
+          color: 'emerald',
+          description: 'End-to-end SaaS & automation product execution from research to MVP launch.',
+          tracks: [
+            { id: 'qf1', name: 'Market research', progress: 0 },
+            { id: 'qf2', name: 'Customer research', progress: 0 },
+            { id: 'qf3', name: 'Product planning', progress: 0 },
+            { id: 'qf4', name: 'UI/UX design', progress: 0 },
+            { id: 'qf5', name: 'Frontend development', progress: 0 },
+            { id: 'qf6', name: 'Backend development', progress: 0 },
+            { id: 'qf7', name: 'AI integrations', progress: 0 },
+            { id: 'qf8', name: 'Automation workflows', progress: 0 },
+            { id: 'qf9', name: 'MVP development', progress: 0 },
+            { id: 'qf10', name: 'Testing and improvements', progress: 0 }
+          ],
+          milestones: []
+        },
+        'personal': {
+          title: 'Personal Development',
+          color: 'amber',
+          description: 'Sharpen communication, intellect, physical health, and daily discipline.',
+          tracks: [
+            { id: 'pd1', name: 'English communication', progress: 0 },
+            { id: 'pd2', name: 'Reading books', progress: 0 },
+            { id: 'pd3', name: 'Chess practice', progress: 0 },
+            { id: 'pd4', name: 'Exercise and physical activity', progress: 0 },
+            { id: 'pd5', name: 'Time management', progress: 0 },
+            { id: 'pd6', name: 'Daily consistency', progress: 0 }
+          ],
+          milestones: []
+        },
+        'tech': {
+          title: 'Technology Learning',
+          color: 'cyan',
+          description: 'Master full-stack software engineering, cloud infrastructure, and modern APIs.',
+          tracks: [
+            { id: 'tl1', name: 'Python', progress: 0 },
+            { id: 'tl2', name: 'JavaScript', progress: 0 },
+            { id: 'tl3', name: 'HTML and CSS', progress: 0 },
+            { id: 'tl4', name: 'APIs', progress: 0 },
+            { id: 'tl5', name: 'Databases', progress: 0 },
+            { id: 'tl6', name: 'Git and GitHub', progress: 0 },
+            { id: 'tl7', name: 'Cloud computing', progress: 0 },
+            { id: 'tl8', name: 'AI and machine learning', progress: 0 }
+          ],
+          milestones: []
+        }
+      },
+      activityDates: [] // Array of YYYY-MM-DD strings when user completed a task
+    };
+
+    let state = loadState();
+    let currentView = 'dashboard';
+    let selectedMonthIndex = new Date().getMonth();
+    let taskFilters = { search: '', category: 'All', priority: 'All', status: 'All' };
+    let activeCharts = [];
+    let confirmCallback = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(DEFAULT_STATE), ...parsed };
+      } catch (e) {
+        console.error('Failed to load state:', e);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage quota exceeded or unavailable.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // HELPERS & UI UTILITIES
+    // =========================================================================
+    function getTodayISO() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    function formatDisplayDate(d = new Date()) {
+      return d.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+    }
+
+    function get2027Countdown() {
+      const now = new Date();
+      const targetStart = new Date('2027-01-01T00:00:00');
+      const targetEnd = new Date('2027-12-31T23:59:59');
+      if (now < targetStart) {
+        const diff = targetStart - now;
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        return { label: 'Until 2027 Begins', days, hours, percent: 0 };
+      } else if (now <= targetEnd) {
+        const diff = targetEnd - now;
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const elapsed = now - targetStart;
+        const total = targetEnd - targetStart;
+        return { label: 'Remaining in 2027', days, hours, percent: Math.round((elapsed / total) * 100) };
+      } else {
+        return { label: '2027 Completed', days: 0, hours: 0, percent: 100 };
+      }
+    }
+
+    function escapeHtml(str = '') {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-red-950/90 border-red-500/40 text-red-200'
+        : type === 'info'
+        ? 'bg-sky-950/90 border-sky-500/40 text-sky-200'
+        : 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200';
+      el.className = `pointer-events-auto glass-card border ${colors} px-4 py-3 rounded-xl text-sm font-medium shadow-xl flex items-center gap-2.5 transition-all`;
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : type === 'info' ? 'info' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 250);
+      }, 3000);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-btn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirmModal();
+    });
+
+    function toggleMobileDrawer() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('mobile-overlay');
+      const isClosed = sidebar.classList.contains('-translate-x-full');
+      if (isClosed) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function destroyCharts() {
+      activeCharts.forEach(c => { try { c.destroy(); } catch {} });
+      activeCharts = [];
+    }
+
+    function getStreak() {
+      const unique = [...new Set(state.activityDates)].sort().reverse();
+      if (unique.length === 0) return 0;
+      let streak = 0;
+      let cursor = new Date(getTodayISO());
+      for (let i = 0; i < 365; i++) {
+        const iso = cursor.toISOString().split('T')[0];
+        if (unique.includes(iso)) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          if (i === 0) {
+            cursor.setDate(cursor.getDate() - 1);
+            continue;
+          }
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function computeStats() {
+      const total = state.tasks.length;
+      const completed = state.tasks.filter(t => t.status === 'Completed').length;
+      const pending = total - completed;
+      const completionPct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      const categories = ['Education', 'QWERTY AI', 'QWERTY FLOW', 'Personal Development', 'Technology Learning'];
+      const categoryStats = categories.map(cat => {
+        const items = state.tasks.filter(t => t.category === cat);
+        const done = items.filter(t => t.status === 'Completed').length;
+        return {
+          category: cat,
+          total: items.length,
+          done,
+          pct: items.length > 0 ? Math.round((done / items.length) * 100) : 0
+        };
+      });
+
+      const monthlyStats = MONTHS.map((name, idx) => {
+        const monthTasks = state.tasks.filter(t => {
+          if (!t.deadline) return false;
+          const d = new Date(t.deadline);
+          return d.getMonth() === idx;
+        });
+        const done = monthTasks.filter(t => t.status === 'Completed').length;
+        return {
+          name: name.slice(0, 3),
+          total: monthTasks.length,
+          done,
+          pct: monthTasks.length > 0 ? Math.round((done / monthTasks.length) * 100) : 0
+        };
+      });
+
+      return { total, completed, pending, completionPct, categoryStats, monthlyStats };
+    }
+
+    function getAchievements() {
+      const stats = computeStats();
+      const streak = getStreak();
+      const eduAvg = state.education.mockTests.length
+        ? state.education.mockTests.reduce((a, b) => a + (b.score / b.maxScore) * 100, 0) / state.education.mockTests.length
+        : 0;
+      const projectTasksDone = state.tasks.filter(t => (t.category === 'QWERTY AI' || t.category === 'QWERTY FLOW') && t.status === 'Completed').length;
+      const monthlyChamp = stats.monthlyStats.some(m => m.total >= 5 && m.pct === 100);
+
+      return [
+        { id: 'first', title: 'First Task Completed', desc: 'Complete your very first task in 2027 Command Center.', icon: 'flag', unlocked: stats.completed >= 1, progress: Math.min(100, stats.completed * 100) },
+        { id: 'streak7', title: '7-Day Consistency', desc: 'Complete at least one task for 7 consecutive days.', icon: 'flame', unlocked: streak >= 7, progress: Math.min(100, Math.round((streak / 7) * 100)) },
+        { id: 'streak30', title: '30-Day Consistency', desc: 'Maintain a 30-day unbroken execution streak.', icon: 'zap', unlocked: streak >= 30, progress: Math.min(100, Math.round((streak / 30) * 100)) },
+        { id: 'tasks100', title: '100 Tasks Completed', desc: 'Reach 100 total completed tasks across all categories.', icon: 'award', unlocked: stats.completed >= 100, progress: Math.min(100, stats.completed) },
+        { id: 'academic', title: 'Academic Excellence', desc: 'Achieve 90%+ average across your logged mock tests.', icon: 'graduation-cap', unlocked: eduAvg >= 90, progress: Math.min(100, Math.round(eduAvg)) },
+        { id: 'builder', title: 'Project Builder', desc: 'Complete 10 tasks inside QWERTY AI or QWERTY FLOW.', icon: 'rocket', unlocked: projectTasksDone >= 10, progress: Math.min(100, projectTasksDone * 10) },
+        { id: 'monthly', title: 'Monthly Champion', desc: 'Hit 100% completion on a month with at least 5 tasks.', icon: 'crown', unlocked: monthlyChamp, progress: monthlyChamp ? 100 : 0 }
+      ];
+    }
+
+    // =========================================================================
+    // NAVIGATION ROUTER
+    // =========================================================================
+    function navigate(view) {
+      currentView = view;
+      destroyCharts();
+
+      // Update active sidebar & mobile buttons
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('nav-active', btn.dataset.nav === view);
+      });
+      document.querySelectorAll('.mobile-nav').forEach(btn => {
+        if (btn.dataset.nav === view) {
+          btn.classList.add('text-electric-400');
+          btn.classList.remove('text-gray-400');
+        } else {
+          btn.classList.remove('text-electric-400');
+          btn.classList.add('text-gray-400');
+        }
+      });
+
+      // Close mobile drawer if open
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 768) {
+        toggleMobileDrawer();
+      }
+
+      const container = document.getElementById('view-container');
+      switch (view) {
+        case 'dashboard': container.innerHTML = renderDashboard(); initDashboardCharts(); break;
+        case 'tasks': container.innerHTML = renderTasksView(); break;
+        case 'planner': container.innerHTML = renderPlannerView(); break;
+        case 'roadmap': container.innerHTML = renderRoadmapView(); break;
+        case 'education': container.innerHTML = renderEducationView(); break;
+        case 'qwerty-ai': container.innerHTML = renderModuleView('qwerty-ai'); break;
+        case 'qwerty-flow': container.innerHTML = renderModuleView('qwerty-flow'); break;
+        case 'personal': container.innerHTML = renderModuleView('personal'); break;
+        case 'tech': container.innerHTML = renderModuleView('tech'); break;
+        case 'analytics': container.innerHTML = renderAnalyticsView(); initAnalyticsCharts(); break;
+        case 'achievements': container.innerHTML = renderAchievementsView(); break;
+        case 'settings': container.innerHTML = renderSettingsView(); break;
+      }
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 1. DASHBOARD VIEW
+    // =========================================================================
+    function renderDashboard() {
+      const stats = computeStats();
+      const cd = get2027Countdown();
+      const todayISO = getTodayISO();
+      const todaysPriorities = state.tasks
+        .filter(t => t.status !== 'Completed' && (t.deadline === todayISO || t.priority === 'High'))
+        .slice(0, 5);
+
+      return `
+        <div class="view-section space-y-6">
+          <!-- Hero Welcome Header -->
+          <div class="glass-card rounded-2xl p-6 border border-white/10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-electric-500/10 border border-electric-500/30 text-electric-400 text-[11px] font-semibold uppercase tracking-wider mb-3">
+                <span class="w-1.5 h-1.5 rounded-full bg-electric-400 animate-pulse"></span> System Online
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Welcome to your 2027 Command Center.</h2>
+              <p class="text-sm text-gray-400 mt-1">${formatDisplayDate()}</p>
+            </div>
+            <div class="flex items-center gap-4 glass-card px-5 py-3.5 rounded-xl border border-electric-500/25 electric-glow shrink-0">
+              <i data-lucide="hourglass" class="w-6 h-6 text-electric-400"></i>
+              <div>
+                <div class="text-[11px] uppercase tracking-widest text-gray-400">${cd.label}</div>
+                <div class="text-xl font-mono font-bold text-white">${cd.days}d <span class="text-electric-400">${cd.hours}h</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <div class="flex items-center justify-between text-gray-400 text-xs mb-2">
+                <span>Yearly Completion</span>
+                <i data-lucide="target" class="w-4 h-4 text-electric-400"></i>
+              </div>
+              <div class="text-3xl font-mono font-bold text-white">${stats.completionPct}%</div>
+              <div class="w-full bg-white/5 h-1.5 rounded-full mt-3 overflow-hidden">
+                <div class="bg-electric-500 h-full rounded-full transition-all" style="width:${stats.completionPct}%"></div>
+              </div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <div class="flex items-center justify-between text-gray-400 text-xs mb-2">
+                <span>Tasks Completed</span>
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+              </div>
+              <div class="text-3xl font-mono font-bold text-emerald-400">${stats.completed}</div>
+              <p class="text-[11px] text-gray-500 mt-2">Out of ${stats.total} total tasks</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <div class="flex items-center justify-between text-gray-400 text-xs mb-2">
+                <span>Pending Tasks</span>
+                <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
+              </div>
+              <div class="text-3xl font-mono font-bold text-amber-400">${stats.pending}</div>
+              <p class="text-[11px] text-gray-500 mt-2">Ready for execution</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <div class="flex items-center justify-between text-gray-400 text-xs mb-2">
+                <span>Active Streak</span>
+                <i data-lucide="flame" class="w-4 h-4 text-orange-400"></i>
+              </div>
+              <div class="text-3xl font-mono font-bold text-white">${getStreak()} <span class="text-sm font-sans text-gray-400">days</span></div>
+              <p class="text-[11px] text-gray-500 mt-2">Daily consistency</p>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-semibold text-white">Weekly Progress</h3>
+                <span class="text-[11px] text-gray-400">Last 7 Days</span>
+              </div>
+              <div class="h-56 relative">
+                <canvas id="dash-weekly-chart"></canvas>
+              </div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-semibold text-white">Monthly Progress (2027)</h3>
+                <span class="text-[11px] text-gray-400">Completed Tasks</span>
+              </div>
+              <div class="h-56 relative">
+                <canvas id="dash-monthly-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Today's Priorities & Pillars Snapshot -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 glass-card rounded-2xl p-5 border border-white/10">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                  <i data-lucide="zap" class="w-4 h-4 text-electric-400"></i> Today's Priorities
+                </h3>
+                <button onclick="openTaskModal()" class="text-xs font-medium text-electric-400 hover:text-electric-300">+ Add Task</button>
+              </div>
+              ${todaysPriorities.length === 0 ? `
+                <div class="text-center py-10 border border-dashed border-white/10 rounded-xl">
+                  <p class="text-sm text-gray-400">Your command queue is empty.</p>
+                  <button onclick="openTaskModal()" class="mt-3 px-4 py-2 rounded-lg bg-electric-500/15 text-electric-400 hover:bg-electric-500/25 text-xs font-semibold transition">Create your first goal</button>
+                </div>
+              ` : `
+                <div class="space-y-2.5">
+                  ${todaysPriorities.map(t => renderTaskRow(t, true)).join('')}
+                </div>
+              `}
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <h3 class="text-sm font-semibold text-white mb-4 flex items-center gap-2">
+                <i data-lucide="layers" class="w-4 h-4 text-electric-400"></i> Category Progress
+              </h3>
+              <div class="space-y-4">
+                ${stats.categoryStats.map(c => `
+                  <div>
+                    <div class="flex items-center justify-between text-xs mb-1">
+                      <span class="text-gray-300 font-medium">${c.category}</span>
+                      <span class="font-mono text-gray-400">${c.pct}% (${c.done}/${c.total})</span>
+                    </div>
+                    <div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+                      <div class="bg-electric-500 h-full rounded-full transition-all" style="width:${c.pct}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function initDashboardCharts() {
+      const stats = computeStats();
+      // Last 7 days completed tasks
+      const labels = [];
+      const data = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const iso = d.toISOString().split('T')[0];
+        labels.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
+        data.push(state.tasks.filter(t => t.status === 'Completed' && t.completedAt === iso).length);
+      }
+
+      const wCtx = document.getElementById('dash-weekly-chart');
+      if (wCtx) {
+        activeCharts.push(new Chart(wCtx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Completed',
+              data,
+              borderColor: '#0EA5E9',
+              backgroundColor: 'rgba(14,165,233,0.15)',
+              fill: true,
+              tension: 0.35,
+              pointBackgroundColor: '#38BDF8'
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { stepSize: 1, color: '#9CA3AF' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+              x: { ticks: { color: '#9CA3AF' }, grid: { display: false } }
+            }
+          }
+        }));
+      }
+
+      const mCtx = document.getElementById('dash-monthly-chart');
+      if (mCtx) {
+        activeCharts.push(new Chart(mCtx, {
+          type: 'bar',
+          data: {
+            labels: stats.monthlyStats.map(m => m.name),
+            datasets: [{
+              label: 'Completed',
+              data: stats.monthlyStats.map(m => m.done),
+              backgroundColor: '#0EA5E9',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { stepSize: 1, color: '#9CA3AF' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+              x: { ticks: { color: '#9CA3AF' }, grid: { display: false } }
+            }
+          }
+        }));
+      }
+    }
+
+    // =========================================================================
+    // 2. TASK MANAGEMENT SYSTEM
+    // =========================================================================
+    function renderTaskRow(t, compact = false) {
+      const done = t.status === 'Completed';
+      const pColor = t.priority === 'High'
+        ? 'bg-red-500/15 text-red-400 border-red-500/30'
+        : t.priority === 'Medium'
+        ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+        : 'bg-sky-500/15 text-sky-400 border-sky-500/30';
+
+      return `
+        <div class="glass-card border border-white/10 rounded-xl p-3.5 flex items-start gap-3 hover:border-electric-500/40 transition">
+          <button onclick="toggleTaskComplete('${t.id}')" class="mt-0.5 w-5 h-5 rounded-md border ${done ? 'bg-electric-500 border-electric-500 text-white' : 'border-gray-500 hover:border-electric-400'} flex items-center justify-center shrink-0 transition">
+            ${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+          </button>
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-semibold ${done ? 'line-through text-gray-500' : 'text-white'}">${escapeHtml(t.name)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full border ${pColor} font-medium">${t.priority}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-gray-300 border border-white/10">${escapeHtml(t.category)}</span>
+              ${t.recurrence && t.recurrence !== 'None' ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${t.recurrence}</span>` : ''}
+            </div>
+            ${!compact && t.description ? `<p class="text-xs text-gray-400 mt-1">${escapeHtml(t.description)}</p>` : ''}
+            <div class="flex flex-wrap items-center gap-3 mt-2 text-[11px] text-gray-500">
+              <span><i data-lucide="calendar" class="w-3 h-3 inline mr-1"></i>Due: ${t.deadline || 'No date'}</span>
+              <span>Status: <span class="${done ? 'text-emerald-400' : 'text-gray-300'}">${t.status}</span></span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="openTaskModal('${t.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5" title="Edit">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <button onclick="deleteTask('${t.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10" title="Delete">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTasksView() {
+      const filtered = state.tasks.filter(t => {
+        const matchSearch = !taskFilters.search ||
+          t.name.toLowerCase().includes(taskFilters.search.toLowerCase()) ||
+          (t.description || '').toLowerCase().includes(taskFilters.search.toLowerCase());
+        const matchCat = taskFilters.category === 'All' || t.category === taskFilters.category;
+        const matchPri = taskFilters.priority === 'All' || t.priority === taskFilters.priority;
+        const matchStatus = taskFilters.status === 'All' || t.status === taskFilters.status;
+        return matchSearch && matchCat && matchPri && matchStatus;
+      });
+
+      return `
+        <div class="view-section space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-white">Task Management</h2>
+              <p class="text-xs text-gray-400 mt-1">Create, filter, edit, and execute your 2027 goals.</p>
+            </div>
+            <button onclick="openTaskModal()" class="px-4 py-2.5 rounded-xl bg-electric-500 hover:bg-electric-600 text-white text-sm font-semibold flex items-center justify-center gap-2 transition electric-glow">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Task
+            </button>
+          </div>
+
+          <!-- Search & Filters -->
+          <div class="glass-card rounded-2xl p-4 border border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-3"></i>
+              <input value="${escapeHtml(taskFilters.search)}" oninput="taskFilters.search=this.value; navigate('tasks')" placeholder="Search tasks..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-electric-500" />
+            </div>
+            <select onchange="taskFilters.category=this.value; navigate('tasks')" class="px-3 py-2 rounded-xl bg-[#0B0F17] border border-white/10 text-sm text-white focus:outline-none focus:border-electric-500">
+              ${['All', 'Education', 'QWERTY AI', 'QWERTY FLOW', 'Personal Development', 'Technology Learning'].map(c => `<option value="${c}" ${taskFilters.category === c ? 'selected' : ''}>Category: ${c}</option>`).join('')}
+            </select>
+            <select onchange="taskFilters.priority=this.value; navigate('tasks')" class="px-3 py-2 rounded-xl bg-[#0B0F17] border border-white/10 text-sm text-white focus:outline-none focus:border-electric-500">
+              ${['All', 'High', 'Medium', 'Low'].map(p => `<option value="${p}" ${taskFilters.priority === p ? 'selected' : ''}>Priority: ${p}</option>`).join('')}
+            </select>
+            <select onchange="taskFilters.status=this.value; navigate('tasks')" class="px-3 py-2 rounded-xl bg-[#0B0F17] border border-white/10 text-sm text-white focus:outline-none focus:border-electric-500">
+              ${['All', 'Not Started', 'In Progress', 'Completed'].map(s => `<option value="${s}" ${taskFilters.status === s ? 'selected' : ''}>Status: ${s}</option>`).join('')}
+            </select>
+          </div>
+
+          <!-- Task List -->
+          <div class="space-y-3">
+            ${filtered.length === 0 ? `
+              <div class="glass-card rounded-2xl p-12 text-center border border-dashed border-white/10">
+                <i data-lucide="inbox" class="w-10 h-10 text-gray-600 mx-auto mb-3"></i>
+                <p class="text-sm text-gray-300 font-medium">No tasks found</p>
+                <p class="text-xs text-gray-500 mt-1">Try adjusting filters or add a new task to get started.</p>
+              </div>
+            ` : filtered.map(t => renderTaskRow(t)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openTaskModal(id = null) {
+      const form = document.getElementById('task-form');
+      form.reset();
+      document.getElementById('task-id').value = '';
+      document.getElementById('task-start').value = getTodayISO();
+      document.getElementById('task-deadline').value = getTodayISO();
+
+      if (id) {
+        const t = state.tasks.find(x => x.id === id);
+        if (t) {
+          document.getElementById('task-modal-title').innerHTML = `<i data-lucide="pencil" class="w-5 h-5 text-electric-400"></i> Edit Task`;
+          document.getElementById('task-id').value = t.id;
+          document.getElementById('task-name').value = t.name;
+          document.getElementById('task-desc').value = t.description || '';
+          document.getElementById('task-category').value = t.category;
+          document.getElementById('task-priority').value = t.priority;
+          document.getElementById('task-start').value = t.startDate || '';
+          document.getElementById('task-deadline').value = t.deadline || '';
+          document.getElementById('task-status').value = t.status;
+          document.getElementById('task-recurrence').value = t.recurrence || 'None';
+          document.getElementById('task-notes').value = t.notes || '';
+        }
+      } else {
+        document.getElementById('task-modal-title').innerHTML = `<i data-lucide="plus-square" class="w-5 h-5 text-electric-400"></i> Add New Task`;
+      }
+      document.getElementById('task-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeTaskModal() {
+      document.getElementById('task-modal').classList.add('hidden');
+    }
+
+    function saveTask(e) {
+      e.preventDefault();
+      const id = document.getElementById('task-id').value;
+      const status = document.getElementById('task-status').value;
+      const payload = {
+        id: id || 't_' + Date.now(),
+        name: document.getElementById('task-name').value.trim(),
+        description: document.getElementById('task-desc').value.trim(),
+        category: document.getElementById('task-category').value,
+        priority: document.getElementById('task-priority').value,
+        startDate: document.getElementById('task-start').value,
+        deadline: document.getElementById('task-deadline').value,
+        status,
+        recurrence: document.getElementById('task-recurrence').value,
+        notes: document.getElementById('task-notes').value.trim(),
+        completedAt: status === 'Completed' ? getTodayISO() : null
+      };
+
+      if (id) {
+        const idx = state.tasks.findIndex(t => t.id === id);
+        if (idx !== -1) state.tasks[idx] = payload;
+        showToast('Task updated.');
+      } else {
+        state.tasks.unshift(payload);
+        showToast('Task created.');
+      }
+
+      if (status === 'Completed') {
+        const today = getTodayISO();
+        if (!state.activityDates.includes(today)) state.activityDates.push(today);
+      }
+      saveState();
+      closeTaskModal();
+      navigate(currentView);
+    }
+
+    function toggleTaskComplete(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      const nowDone = t.status !== 'Completed';
+      t.status = nowDone ? 'Completed' : 'In Progress';
+      t.completedAt = nowDone ? getTodayISO() : null;
+      if (nowDone) {
+        const today = getTodayISO();
+        if (!state.activityDates.includes(today)) state.activityDates.push(today);
+        showToast('Task completed!');
+      }
+      saveState();
+      navigate(currentView);
+    }
+
+    function deleteTask(id) {
+      openConfirmModal('Delete Task', 'Are you sure you want to permanently delete this task?', () => {
+        state.tasks = state.tasks.filter(t => t.id !== id);
+        saveState();
+        showToast('Task deleted.', 'info');
+        navigate(currentView);
+      });
+    }
+
+    // =========================================================================
+    // 3. DAILY PLANNER VIEW
+    // =========================================================================
+    function getDailyData(dateISO = getTodayISO()) {
+      if (!state.dailyPlanner[dateISO]) {
+        state.dailyPlanner[dateISO] = {
+          priorities: ['', '', ''],
+          timetable: '',
+          studySchedule: '',
+          projectTime: '',
+          personalActivities: '',
+          notes: '',
+          review: ''
+        };
+      }
+      return state.dailyPlanner[dateISO];
+    }
+
+    function saveDailyField(field, value, idx = null) {
+      const d = getDailyData(getTodayISO());
+      if (field === 'priorities' && idx !== null) {
+        d.priorities[idx] = value;
+      } else {
+        d[field] = value;
+      }
+      saveState();
+    }
+
+    function renderPlannerView() {
+      const todayISO = getTodayISO();
+      const d = getDailyData(todayISO);
+      return `
+        <div class="view-section space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-2xl font-bold text-white">Daily Planner</h2>
+              <p class="text-xs text-gray-400 mt-1">${formatDisplayDate()}</p>
+            </div>
+            <span class="text-xs font-mono text-emerald-400 flex items-center gap-1.5">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i> Auto-saved locally
+            </span>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 border border-white/10">
+            <h3 class="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+              <i data-lucide="target" class="w-4 h-4 text-electric-400"></i> Top 3 Priorities Today
+            </h3>
+            <div class="space-y-2.5">
+              ${[0,1,2].map(i => `
+                <div class="flex items-center gap-3">
+                  <span class="w-6 h-6 rounded-full bg-electric-500/20 text-electric-400 text-xs font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+                  <input value="${escapeHtml(d.priorities[i] || '')}" oninput="saveDailyField('priorities', this.value, ${i})" placeholder="Priority #${i + 1} for today..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-electric-500" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <label class="block text-sm font-semibold text-white mb-2">Today's Timetable</label>
+              <textarea rows="5" oninput="saveDailyField('timetable', this.value)" placeholder="06:00 - Wake up & exercise&#10;07:00 - Mathematics practice..." class="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-electric-500">${escapeHtml(d.timetable)}</textarea>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <label class="block text-sm font-semibold text-white mb-2">Study Schedule (Class 10)</label>
+              <textarea rows="5" oninput="saveDailyField('studySchedule', this.value)" placeholder="Subjects, chapters & target hours..." class="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-electric-500">${escapeHtml(d.studySchedule)}</textarea>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <label class="block text-sm font-semibold text-white mb-2">Project Dev Time (QWERTY AI / FLOW)</label>
+              <textarea rows="4" oninput="saveDailyField('projectTime', this.value)" placeholder="What will you build or ship today?" class="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-electric-500">${escapeHtml(d.projectTime)}</textarea>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <label class="block text-sm font-semibold text-white mb-2">Personal Dev Activities</label>
+              <textarea rows="4" oninput="saveDailyField('personalActivities', this.value)" placeholder="Reading, chess, English practice, workout..." class="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-electric-500">${escapeHtml(d.personalActivities)}</textarea>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <label class="block text-sm font-semibold text-white mb-2">Daily Notes</label>
+              <textarea rows="4" oninput="saveDailyField('notes', this.value)" placeholder="Quick thoughts, ideas, links..." class="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-electric-500">${escapeHtml(d.notes)}</textarea>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <label class="block text-sm font-semibold text-white mb-2">End-of-Day Review</label>
+              <textarea rows="4" oninput="saveDailyField('review', this.value)" placeholder="What went well? What will you improve tomorrow?" class="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-electric-500">${escapeHtml(d.review)}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. 2027 MONTHLY ROADMAP
+    // =========================================================================
+    function renderRoadmapView() {
+      const mData = state.monthlyRoadmap[selectedMonthIndex];
+      const monthTasks = state.tasks.filter(t => t.deadline && new Date(t.deadline).getMonth() === selectedMonthIndex);
+      const doneCount = monthTasks.filter(t => t.status === 'Completed').length;
+      const pct = monthTasks.length > 0 ? Math.round((doneCount / monthTasks.length) * 100) : 0;
+
+      return `
+        <div class="view-section space-y-6">
+          <div>
+            <h2 class="text-2xl font-bold text-white">2027 Monthly Roadmap</h2>
+            <p class="text-xs text-gray-400 mt-1">Plan, track, and reflect across all 12 months of 2027.</p>
+          </div>
+
+          <!-- Month Selector Pills -->
+          <div class="flex gap-2 overflow-x-auto pb-2">
+            ${MONTHS.map((m, idx) => `
+              <button onclick="selectedMonthIndex=${idx}; navigate('roadmap')" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition ${selectedMonthIndex === idx ? 'bg-electric-500 text-white electric-glow' : 'glass-card text-gray-400 hover:text-white border border-white/10'}">
+                ${m.slice(0, 3)}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Selected Month Dashboard -->
+          <div class="glass-card rounded-2xl p-6 border border-white/10 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h3 class="text-xl font-bold text-white">${mData.name} 2027</h3>
+                <p class="text-xs text-gray-400 mt-1">${doneCount} completed · ${monthTasks.length - doneCount} pending</p>
+              </div>
+              <div class="text-right">
+                <div class="text-2xl font-mono font-bold text-electric-400">${pct}%</div>
+                <div class="text-[11px] text-gray-500">Monthly Achievement</div>
+              </div>
+            </div>
+
+            <!-- Monthly Goals -->
+            <div>
+              <h4 class="text-sm font-semibold text-white mb-3">Monthly Goals</h4>
+              <form onsubmit="addMonthlyGoal(event)" class="flex gap-2 mb-3">
+                <input id="monthly-goal-input" required placeholder="Add a goal for ${mData.name}..." class="flex-1 px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-electric-500" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-electric-500 hover:bg-electric-600 text-white text-sm font-semibold">Add</button>
+              </form>
+              <div class="space-y-2">
+                ${mData.goals.length === 0 ? `<p class="text-xs text-gray-500 italic">No goals set for ${mData.name} yet.</p>` : mData.goals.map((g, i) => `
+                  <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <label class="flex items-center gap-3 cursor-pointer flex-1">
+                      <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleMonthlyGoal(${i})" class="w-4 h-4 accent-sky-500" />
+                      <span class="text-sm ${g.done ? 'line-through text-gray-500' : 'text-gray-200'}">${escapeHtml(g.text)}</span>
+                    </label>
+                    <button onclick="deleteMonthlyGoal(${i})" class="text-gray-500 hover:text-red-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Notes & Reflections -->
+            <div>
+              <label class="block text-sm font-semibold text-white mb-2">Notes & Reflections</label>
+              <textarea rows="3" oninput="state.monthlyRoadmap[${selectedMonthIndex}].notes=this.value; saveState()" placeholder="Reflect on wins, lessons, and focus areas for ${mData.name}..." class="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-electric-500">${escapeHtml(mData.notes || '')}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addMonthlyGoal(e) {
+      e.preventDefault();
+      const input = document.getElementById('monthly-goal-input');
+      state.monthlyRoadmap[selectedMonthIndex].goals.push({ text: input.value.trim(), done: false });
+      saveState();
+      navigate('roadmap');
+    }
+
+    function toggleMonthlyGoal(idx) {
+      const g = state.monthlyRoadmap[selectedMonthIndex].goals[idx];
+      g.done = !g.done;
+      saveState();
+      navigate('roadmap');
+    }
+
+    function deleteMonthlyGoal(idx) {
+      state.monthlyRoadmap[selectedMonthIndex].goals.splice(idx, 1);
+      saveState();
+      navigate('roadmap');
+    }
+
+    // =========================================================================
+    // 5. EDUCATION (CLASS 10) VIEW
+    // =========================================================================
+    function renderEducationView() {
+      const edu = state.education;
+      const totalCh = edu.subjects.reduce((a, s) => a + s.chaptersTotal, 0);
+      const doneCh = edu.subjects.reduce((a, s) => a + s.chaptersDone, 0);
+      const syllabusPct = totalCh > 0 ? Math.round((doneCh / totalCh) * 100) : 0;
+      const totalStudyHours = edu.studyLogs.reduce((a, l) => a + Number(l.hours || 0), 0);
+
+      return `
+        <div class="view-section space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-white flex items-center gap-2"><i data-lucide="graduation-cap" class="w-6 h-6 text-sky-400"></i> Education — Class 10</h2>
+              <p class="text-xs text-gray-400 mt-1">Target: <span class="text-electric-400 font-semibold">${edu.targetPercent}%+</span> Board Exam Score</p>
+            </div>
+            <div class="glass-card px-4 py-2 rounded-xl border border-sky-500/30 text-sm font-mono text-white">
+              Syllabus: <span class="text-sky-400 font-bold">${syllabusPct}%</span> · Study: <span class="text-emerald-400 font-bold">${totalStudyHours.toFixed(1)}h</span>
+            </div>
+          </div>
+
+          <!-- Chapter-wise Tracker -->
+          <div class="glass-card rounded-2xl p-5 border border-white/10">
+            <h3 class="text-sm font-semibold text-white mb-4">Chapter-Wise Completion Tracker</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${edu.subjects.map((s, idx) => {
+                const pct = s.chaptersTotal > 0 ? Math.round((s.chaptersDone / s.chaptersTotal) * 100) : 0;
+                return `
+                  <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-sm font-semibold text-white">${s.name}</span>
+                      <span class="text-xs font-mono text-sky-400">${s.chaptersDone} / ${s.chaptersTotal} (${pct}%)</span>
+                    </div>
+                    <div class="w-full bg-black/40 h-1.5 rounded-full overflow-hidden mb-3">
+                      <div class="bg-sky-500 h-full rounded-full" style="width:${pct}%"></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button onclick="updateChapter(${idx}, -1)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white">-</button>
+                      <button onclick="updateChapter(${idx}, 1)" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-xs text-sky-300">+1 Chapter</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Study Hours & Mock Tests -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <h3 class="text-sm font-semibold text-white mb-3">Daily Study-Hour Tracker</h3>
+              <form onsubmit="logStudyHours(event)" class="flex flex-wrap gap-2 mb-4">
+                <select id="study-subject" class="px-3 py-2 rounded-xl bg-[#0B0F17] border border-white/10 text-xs text-white">
+                  ${edu.subjects.map(s => `<option>${s.name}</option>`).join('')}
+                </select>
+                <input id="study-hours" type="number" step="0.5" min="0.5" max="16" required placeholder="Hours" class="w-24 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-electric-500 hover:bg-electric-600 text-white text-xs font-semibold">Log</button>
+              </form>
+              <div class="space-y-1.5 max-h-48 overflow-y-auto">
+                ${edu.studyLogs.length === 0 ? `<p class="text-xs text-gray-500">No study sessions logged yet.</p>` : edu.studyLogs.slice().reverse().map(l => `
+                  <div class="flex items-center justify-between text-xs px-3 py-2 rounded-lg bg-white/5">
+                    <span class="text-gray-300">${l.subject} · <span class="text-gray-500">${l.date}</span></span>
+                    <span class="font-mono text-emerald-400 font-semibold">${l.hours}h</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <h3 class="text-sm font-semibold text-white mb-3">Mock Test Scores</h3>
+              <form onsubmit="logMockTest(event)" class="flex flex-wrap gap-2 mb-4">
+                <select id="mock-subject" class="px-3 py-2 rounded-xl bg-[#0B0F17] border border-white/10 text-xs text-white">
+                  ${edu.subjects.map(s => `<option>${s.name}</option>`).join('')}
+                </select>
+                <input id="mock-score" type="number" min="0" required placeholder="Score" class="w-20 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white" />
+                <input id="mock-max" type="number" min="1" value="100" required placeholder="Max" class="w-20 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-electric-500 hover:bg-electric-600 text-white text-xs font-semibold">Add</button>
+              </form>
+              <div class="space-y-1.5 max-h-48 overflow-y-auto">
+                ${edu.mockTests.length === 0 ? `<p class="text-xs text-gray-500">No mock tests recorded yet.</p>` : edu.mockTests.slice().reverse().map(m => {
+                  const p = Math.round((m.score / m.maxScore) * 100);
+                  return `
+                    <div class="flex items-center justify-between text-xs px-3 py-2 rounded-lg bg-white/5">
+                      <span class="text-gray-300">${m.subject} · <span class="text-gray-500">${m.date}</span></span>
+                      <span class="font-mono font-semibold ${p >= 90 ? 'text-emerald-400' : 'text-amber-400'}">${m.score}/${m.maxScore} (${p}%)</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Exam Prep Checklist -->
+          <div class="glass-card rounded-2xl p-5 border border-white/10">
+            <h3 class="text-sm font-semibold text-white mb-3">Exam Preparation Checklist</h3>
+            <div class="space-y-2">
+              ${edu.examChecklist.map((c, idx) => `
+                <label class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
+                  <input type="checkbox" ${c.done ? 'checked' : ''} onchange="state.education.examChecklist[${idx}].done=this.checked; saveState()" class="w-4 h-4 accent-sky-500" />
+                  <span class="text-sm ${c.done ? 'line-through text-gray-500' : 'text-gray-200'}">${escapeHtml(c.text)}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateChapter(idx, delta) {
+      const s = state.education.subjects[idx];
+      s.chaptersDone = Math.max(0, Math.min(s.chaptersTotal, s.chaptersDone + delta));
+      saveState();
+      navigate('education');
+    }
+
+    function logStudyHours(e) {
+      e.preventDefault();
+      state.education.studyLogs.push({
+        date: getTodayISO(),
+        subject: document.getElementById('study-subject').value,
+        hours: parseFloat(document.getElementById('study-hours').value)
+      });
+      saveState();
+      showToast('Study session logged!');
+      navigate('education');
+    }
+
+    function logMockTest(e) {
+      e.preventDefault();
+      state.education.mockTests.push({
+        date: getTodayISO(),
+        subject: document.getElementById('mock-subject').value,
+        score: parseFloat(document.getElementById('mock-score').value),
+        maxScore: parseFloat(document.getElementById('mock-max').value)
+      });
+      saveState();
+      showToast('Mock test recorded!');
+      navigate('education');
+    }
+
+    // =========================================================================
+    // 6. GENERIC MODULE VIEW (QWERTY AI, QWERTY FLOW, Personal, Tech)
+    // =========================================================================
+    function renderModuleView(key) {
+      const mod = state.modules[key];
+      const avg = mod.tracks.length ? Math.round(mod.tracks.reduce((a, t) => a + t.progress, 0) / mod.tracks.length) : 0;
+
+      return `
+        <div class="view-section space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-white">${mod.title}</h2>
+              <p class="text-xs text-gray-400 mt-1">${mod.description}</p>
+            </div>
+            <div class="glass-card px-4 py-2 rounded-xl border border-electric-500/30 font-mono text-sm text-white">
+              Overall Progress: <span class="text-electric-400 font-bold">${avg}%</span>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 border border-white/10">
+            <h3 class="text-sm font-semibold text-white mb-4">Core Tracks (Drag sliders to update progress)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${mod.tracks.map((t, idx) => `
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                  <div class="flex items-center justify-between text-sm mb-2">
+                    <span class="font-medium text-gray-200">${escapeHtml(t.name)}</span>
+                    <span class="font-mono text-electric-400 font-semibold">${t.progress}%</span>
+                  </div>
+                  <input type="range" min="0" max="100" step="5" value="${t.progress}"
+                    onchange="state.modules['${key}'].tracks[${idx}].progress=Number(this.value); saveState(); navigate('${key}')"
+                    class="w-full accent-sky-500 cursor-pointer" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 border border-white/10">
+            <h3 class="text-sm font-semibold text-white mb-3">Project Milestones</h3>
+            <form onsubmit="addMilestone(event, '${key}')" class="flex gap-2 mb-4">
+              <input id="milestone-input" required placeholder="Add a milestone..." class="flex-1 px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-electric-500" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-electric-500 hover:bg-electric-600 text-white text-sm font-semibold">Add</button>
+            </form>
+            <div class="space-y-2">
+              ${mod.milestones.length === 0 ? `<p class="text-xs text-gray-500 italic">No milestones added yet.</p>` : mod.milestones.map((m, idx) => `
+                <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10">
+                  <label class="flex items-center gap-3 cursor-pointer flex-1">
+                    <input type="checkbox" ${m.done ? 'checked' : ''} onchange="state.modules['${key}'].milestones[${idx}].done=this.checked; saveState(); navigate('${key}')" class="w-4 h-4 accent-sky-500" />
+                    <span class="text-sm ${m.done ? 'line-through text-gray-500' : 'text-gray-200'}">${escapeHtml(m.title)}</span>
+                  </label>
+                  <button onclick="state.modules['${key}'].milestones.splice(${idx},1); saveState(); navigate('${key}')" class="text-gray-500 hover:text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addMilestone(e, key) {
+      e.preventDefault();
+      const input = document.getElementById('milestone-input');
+      state.modules[key].milestones.push({ id: 'ms_' + Date.now(), title: input.value.trim(), done: false });
+      saveState();
+      navigate(key);
+    }
+
+    // =========================================================================
+    // 7. ANALYTICS VIEW
+    // =========================================================================
+    function renderAnalyticsView() {
+      const stats = computeStats();
+      return `
+        <div class="view-section space-y-6">
+          <div>
+            <h2 class="text-2xl font-bold text-white">Progress Analytics</h2>
+            <p class="text-xs text-gray-400 mt-1">All metrics are calculated dynamically from your actual task and study logs.</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <h3 class="text-sm font-semibold text-white mb-4">Completed vs Pending Tasks</h3>
+              <div class="h-64 relative"><canvas id="an-donut"></canvas></div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border border-white/10">
+              <h3 class="text-sm font-semibold text-white mb-4">Category-wise Completion (%)</h3>
+              <div class="h-64 relative"><canvas id="an-cat"></canvas></div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border border-white/10 lg:col-span-2">
+              <h3 class="text-sm font-semibold text-white mb-4">2027 Monthly Completion Trend</h3>
+              <div class="h-64 relative"><canvas id="an-month"></canvas></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function initAnalyticsCharts() {
+      const stats = computeStats();
+      const dCtx = document.getElementById('an-donut');
+      if (dCtx) {
+        activeCharts.push(new Chart(dCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Completed', 'Pending'],
+            datasets: [{
+              data: [stats.completed, stats.pending],
+              backgroundColor: ['#0EA5E9', '#1F2937'],
+              borderWidth: 0
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#D1D5DB' } } } }
+        }));
+      }
+      const cCtx = document.getElementById('an-cat');
+      if (cCtx) {
+        activeCharts.push(new Chart(cCtx, {
+          type: 'bar',
+          data: {
+            labels: stats.categoryStats.map(c => c.category),
+            datasets: [{
+              label: '% Completed',
+              data: stats.categoryStats.map(c => c.pct),
+              backgroundColor: '#38BDF8',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { color: '#9CA3AF' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+              x: { ticks: { color: '#9CA3AF' }, grid: { display: false } }
+            }
+          }
+        }));
+      }
+      const mCtx = document.getElementById('an-month');
+      if (mCtx) {
+        activeCharts.push(new Chart(mCtx, {
+          type: 'line',
+          data: {
+            labels: stats.monthlyStats.map(m => m.name),
+            datasets: [{
+              label: 'Completed Tasks',
+              data: stats.monthlyStats.map(m => m.done),
+              borderColor: '#0EA5E9',
+              backgroundColor: 'rgba(14,165,233,0.12)',
+              fill: true,
+              tension: 0.3
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { stepSize: 1, color: '#9CA3AF' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+              x: { ticks: { color: '#9CA3AF' }, grid: { display: false } }
+            }
+          }
+        }));
+      }
+    }
+
+    // =========================================================================
+    // 8. ACHIEVEMENTS VIEW
+    // =========================================================================
+    function renderAchievementsView() {
+      const list = getAchievements();
+      const unlockedCount = list.filter(a => a.unlocked).length;
+      return `
+        <div class="view-section space-y-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-2xl font-bold text-white">Achievements</h2>
+              <p class="text-xs text-gray-400 mt-1">Unlocked automatically from real execution.</p>
+            </div>
+            <div class="glass-card px-4 py-2 rounded-xl border border-amber-500/30 font-mono text-sm text-amber-400">
+              ${unlockedCount} / ${list.length} Unlocked
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${list.map(a => `
+              <div class="glass-card rounded-2xl p-5 border ${a.unlocked ? 'border-electric-500/50 electric-glow' : 'border-white/10 opacity-75'}">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center ${a.unlocked ? 'bg-electric-500/20 text-electric-400' : 'bg-white/5 text-gray-500'}">
+                    <i data-lucide="${a.icon}" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-bold text-white">${a.title}</h3>
+                    <span class="text-[10px] uppercase tracking-wider font-semibold ${a.unlocked ? 'text-emerald-400' : 'text-gray-500'}">${a.unlocked ? 'Unlocked' : 'Locked'}</span>
+                  </div>
+                </div>
+                <p class="text-xs text-gray-400 mb-3">${a.desc}</p>
+                <div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+                  <div class="${a.unlocked ? 'bg-emerald-400' : 'bg-electric-500'} h-full rounded-full" style="width:${a.progress}%"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. SETTINGS, EXPORT & BACKUP VIEW
+    // =========================================================================
+    function renderSettingsView() {
+      return `
+        <div class="view-section space-y-6 max-w-3xl">
+          <div>
+            <h2 class="text-2xl font-bold text-white">Settings & Data Management</h2>
+            <p class="text-xs text-gray-400 mt-1">Export, backup, restore, or reset your 2027 Command Center data.</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 border border-white/10 space-y-4">
+            <h3 class="text-sm font-semibold text-white">Export Progress</h3>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="exportCSV()" class="px-4 py-2.5 rounded-xl bg-electric-500 hover:bg-electric-600 text-white text-sm font-semibold flex items-center gap-2 transition">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export Tasks as CSV
+              </button>
+              <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold flex items-center gap-2 transition">
+                <i data-lucide="printer" class="w-4 h-4"></i> Print / Save PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 border border-white/10 space-y-4">
+            <h3 class="text-sm font-semibold text-white">Backup & Restore (JSON)</h3>
+            <p class="text-xs text-gray-400">All data is stored persistently in your browser's local storage. Download a backup file to transfer between devices.</p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="downloadBackup()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center gap-2 transition">
+                <i data-lucide="download" class="w-4 h-4"></i> Download Backup
+              </button>
+              <label class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold flex items-center gap-2 cursor-pointer transition">
+                <i data-lucide="upload" class="w-4 h-4"></i> Restore Backup
+                <input type="file" accept=".json" onchange="restoreBackup(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 border border-red-500/30 space-y-3">
+            <h3 class="text-sm font-semibold text-red-400">Danger Zone</h3>
+            <p class="text-xs text-gray-400">Clear all tasks, logs, roadmap goals, and progress to start completely fresh.</p>
+            <button onclick="resetAllData()" class="px-4 py-2 rounded-xl bg-red-600/20 border border-red-500/40 hover:bg-red-600/30 text-red-300 text-sm font-semibold transition">
+              Reset All Data
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportCSV() {
+      const headers = ['Task Name', 'Category', 'Priority', 'Status', 'Start Date', 'Deadline', 'Recurrence', 'Notes'];
+      const rows = state.tasks.map(t => [
+        t.name, t.category, t.priority, t.status, t.startDate || '', t.deadline || '', t.recurrence || 'None', t.notes || ''
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `2027-command-center-tasks-${getTodayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV exported!');
+    }
+
+    function downloadBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `2027-command-center-backup-${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup downloaded!');
+    }
+
+    function restoreBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+          saveState();
+          showToast('Backup restored successfully!');
+          navigate('dashboard');
+        } catch {
+          showToast('Invalid backup JSON file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      openConfirmModal('Reset Command Center?', 'This will erase all your tasks, study logs, roadmap goals, and achievements.', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = structuredClone(DEFAULT_STATE);
+        showToast('All data cleared.', 'info');
+        navigate('dashboard');
+      });
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      navigate('dashboard');
+    });
+  </script>
+</body>
+</html>
